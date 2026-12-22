@@ -400,8 +400,7 @@ class AapSession(
         // Status is always success; feature gating follows the head unit's own version.
         // echoHeadUnitVersion: stage1's byte-for-byte echo of whatever the head unit sent, which is
         // the only attempt against this car that got AUTH_COMPLETE status 0 (protocol-notes.md B9).
-        val (replyMajor, replyMinor) = if (options.echoHeadUnitVersion) major to minor
-            else if (major < 1 || (major == 1 && minor <= 7)) 1 to 7 else 6 to 1
+        val (replyMajor, replyMinor) = major to minor
         log.i("head unit protocol $major.$minor, answering $replyMajor.$replyMinor")
         val body = byteArrayOf(
             (replyMajor shr 8).toByte(), replyMajor.toByte(),
