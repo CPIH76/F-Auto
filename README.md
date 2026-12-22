@@ -143,4 +143,4 @@ on request only) and [Shizuku](https://shizuku.rikka.app/) for the no-root privi
 
 ## License
 
-GPL-3.0-or-later, the same license as AARE. See [LICENSE](LICENSE).
+GPL-3.0-or-later, the same license as AARE. See [LICENSE](LICENSE). 
