@@ -66,7 +66,7 @@ class CertificateStore(private val context: Context) {
     /** Identity to offer for attempt [index] (wraps around). */
     fun pick(index: Int): Entry {
         val all = entries()
-        return all[Math.floorMod(index, all.size)]
+        return all.firstOrNull { it.isGoogleIssued } ?: all.first()
     }
 
     @Synchronized
