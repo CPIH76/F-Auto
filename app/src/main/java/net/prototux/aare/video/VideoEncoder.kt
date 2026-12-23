@@ -97,7 +97,7 @@ class VideoEncoder(
                 emptyList(),
                 listOf(MediaFormat.KEY_PREPEND_HEADER_TO_SYNC_FRAMES),
                 listOf(MediaFormat.KEY_LATENCY, MediaFormat.KEY_PRIORITY, MediaFormat.KEY_MAX_B_FRAMES),
-                listOf(MediaFormat.KEY_PROFILE, MediaFormat.KEY_LEVEL, MediaFormat.KEY_BITRATE_MODE),
+                listOf(MediaFormat.KEY_BITRATE_MODE),
                 listOf(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER),
             )
             var configured = false

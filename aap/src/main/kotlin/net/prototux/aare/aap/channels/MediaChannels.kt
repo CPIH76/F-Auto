@@ -320,6 +320,7 @@ class VideoChannel(
         synchronized(lock) { sentAt.clear() }
         startStream(index)
         listener.onVideoStart(index, configs[index])
+        focused = true
         // Ask to be shown; head units answer with a focus notification. At the data priority so
         // it follows START: the head unit must not be asked to show a stream it hasn't started.
         send(MediaMsg.VIDEO_FOCUS_REQUEST, VideoFocusRequestNotification.newBuilder()
@@ -372,7 +373,7 @@ class VideoChannel(
             // Full native: the head unit shows its own screen (reverse, "exit to car"). Stop the
             // stream so it can tear its decoder down cleanly; we re-START when projection returns.
             // A transient native (a brief overlay) keeps the stream open; we just stop feeding it.
-            stopStream()
+            // Garde le flux ouvert pour l'Opel IntelliLink R4.0
         }
         if (changed || projected) listener.onVideoFocus(projected)
     }
