@@ -279,6 +279,7 @@ class AapSession(
     }
 
     private fun dispatch(msg: AapMessage) {
+        log.d("rx $msg")
         // Once TLS is up the head unit has no legitimate reason to send anything in the clear; drop it, don't end the session.
         if (tlsUp && !msg.encrypted) {
             log.w("dropping plaintext frame after TLS is up: $msg")
@@ -382,12 +383,7 @@ class AapSession(
             }
             ControlMsg.BYEBYE_RESPONSE -> close("session ended", null)
             ControlMsg.CHANNEL_OPEN_RESPONSE -> log.w("channel open response on control channel")
-            0x00ff -> {
-            log.d("echoing GM/Opel control 0xff")
-            sendRaw(0, byteArrayOf(0x00, 0xff.toByte()), priority = Priority.CONTROL)
-        }
             else -> log.d("unhandled control message $msg")
-
         }
     }
 
