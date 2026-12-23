@@ -382,7 +382,12 @@ class AapSession(
             }
             ControlMsg.BYEBYE_RESPONSE -> close("session ended", null)
             ControlMsg.CHANNEL_OPEN_RESPONSE -> log.w("channel open response on control channel")
+            0x00ff -> {
+            log.d("echoing GM/Opel control 0xff")
+            sendRaw(0, byteArrayOf(0x00, 0xff.toByte()), priority = Priority.CONTROL)
+        }
             else -> log.d("unhandled control message $msg")
+
         }
     }
 
