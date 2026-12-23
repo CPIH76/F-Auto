@@ -279,7 +279,7 @@ class AapSession(
     }
 
     private fun dispatch(msg: AapMessage) {
-        log.d("rx $msg")
+        if (msg.channel != 7) log.d("rx $msg")
         // Once TLS is up the head unit has no legitimate reason to send anything in the clear; drop it, don't end the session.
         if (tlsUp && !msg.encrypted) {
             log.w("dropping plaintext frame after TLS is up: $msg")
@@ -332,7 +332,6 @@ class AapSession(
     // ------------------------------------------------------------------ control channel
 
     private fun handleControl(msg: AapMessage) {
-        log.d("rx $msg")
         // Until service discovery only the version and TLS handshake messages make sense.
         if (state.ordinal < State.DISCOVERY.ordinal &&
             msg.id != ControlMsg.VERSION_REQUEST && msg.id != ControlMsg.ENCAPSULATED_SSL &&
