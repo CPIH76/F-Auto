@@ -499,6 +499,8 @@ class CarSession(
         // the source resolution, including 0x0, visible-pixel and under-declared panels.
         val inputCh = touchSize
         touch = TouchMapper(inputCh?.first ?: 0, inputCh?.second ?: 0, layout)
+        main.postDelayed({ if (!closed) ch.requestProjectedFocus() }, 1000L)
+        main.postDelayed({ if (!closed) ch.requestProjectedFocus() }, 2500L)
     }
 
     /** An encoder that fails again and again ends the session rather than restart forever. */
