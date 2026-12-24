@@ -270,11 +270,12 @@ internal fun HybridShell(
         if (barPalette === palette) content() else MaterialTheme(colorScheme = colorSchemeFor(barPalette), content = content)
     }
     MaterialTheme(colorScheme = colorSchemeFor(palette)) {
-        CompositionLocalProvider(LocalCarDimens provides LocalCarDimens.current.copy(cardRadius = 26.dp, gutter = 14.dp)) {
-            Box(Modifier.fillMaxSize().background(palette.bg)) {
-                Row(Modifier.fillMaxSize().then(modifier)) {
-                    // The rail follows the "Side bar" setting here too, not just in the Dusk layout.
-                    if (!state.railOnRight) bars { HybridRail(state, actions, barPalette, edgeAtEnd = true) }
+    val isNavAppOpen = (state.screen as? CarScreen.App)?.let { state.app(it.appId)?.isNav == true } == true
+     CompositionLocalProvider(LocalCarDimens provides LocalCarDimens.current.copy(cardRadius = 26.dp, gutter = 14.dp)) {
+         Box(Modifier.fillMaxSize().background(palette.bg)) {
+             Row(Modifier.fillMaxSize().then(modifier)) {
+                 // Masque le bandeau gauche quand une application de navigation (HERE WeGo) est ouverte
+                 if (!isNavAppOpen && !state.railOnRight) bars { HybridRail(state, actions, barPalette, edgeAtEnd = true) }
                     Column(Modifier.weight(1f).fillMaxHeight()) {
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                             when (val screen = state.screen) {
@@ -292,7 +293,7 @@ internal fun HybridShell(
                         }
                         bars { HybridBottomBar(state, actions, barPalette) }
                     }
-                    if (state.railOnRight) bars { HybridRail(state, actions, barPalette, edgeAtEnd = false) }
+                 if (!isNavAppOpen && state.railOnRight) bars { HybridRail(state, actions, barPalette, edgeAtEnd = false) }
                 }
             }
         }
