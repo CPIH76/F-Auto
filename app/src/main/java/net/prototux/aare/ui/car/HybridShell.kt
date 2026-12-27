@@ -270,7 +270,7 @@ internal fun HybridShell(
         if (barPalette === palette) content() else MaterialTheme(colorScheme = colorSchemeFor(barPalette), content = content)
     }
     MaterialTheme(colorScheme = colorSchemeFor(palette)) {
-    val isNavAppOpen = (state.screen as? CarScreen.App)?.let { state.app(it.appId)?.isNav == true } == true
+    val isNavAppOpen = state.screen is CarScreen.App
      CompositionLocalProvider(LocalCarDimens provides LocalCarDimens.current.copy(cardRadius = 26.dp, gutter = 14.dp)) {
          Box(Modifier.fillMaxSize().background(palette.bg)) {
              Row(Modifier.fillMaxSize().then(modifier)) {
