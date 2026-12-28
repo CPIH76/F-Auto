@@ -413,6 +413,16 @@ private fun HybridBottomBar(state: CarUiState, actions: CarActions, palette: Hyb
             // The route pill is the one thing a narrow head unit can do without: the rail's Maps tab is right there.
             val roomy = maxWidth >= 900.dp
             Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (state.screen is CarScreen.App) {
+                    Box(
+                        Modifier.size(56.dp).clip(CircleShape).background(palette.card2).border(1.dp, palette.line, CircleShape)
+                            .clickable { actions.goHome() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    HybridIcon("home", palette.accent, 26.dp)
+                }
+                Spacer(Modifier.width(12.dp))
+            }
                 Row(
                     Modifier.weight(1.2f).clip(RoundedCornerShape(20.dp)).clickable { media?.let(actions::openApp) ?: actions.openLauncher() }.padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
