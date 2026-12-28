@@ -409,17 +409,17 @@ private fun HybridBottomBar(state: CarUiState, actions: CarActions, palette: Hyb
                     .background(Brush.horizontalGradient(listOf(palette.accent, palette.accent2))))
             }
         }
-        BoxWithConstraints(Modifier.fillMaxWidth().height(96.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(64.dp)) {
             // The route pill is the one thing a narrow head unit can do without: the rail's Maps tab is right there.
             val roomy = maxWidth >= 900.dp
             Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (state.screen is CarScreen.App) {
                     Box(
-                        Modifier.size(56.dp).clip(CircleShape).background(palette.card2).border(1.dp, palette.line, CircleShape)
+                        Modifier.size(48.dp).clip(CircleShape).background(palette.card2).border(1.dp, palette.line, CircleShape)
                             .clickable { actions.goHome() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    HybridIcon("home", palette.accent, 26.dp)
+                    HybridIcon("home", palette.accent, 22.dp)
                 }
                 Spacer(Modifier.width(12.dp))
             }
@@ -427,7 +427,7 @@ private fun HybridBottomBar(state: CarUiState, actions: CarActions, palette: Hyb
                     Modifier.weight(1.2f).clip(RoundedCornerShape(20.dp)).clickable { media?.let(actions::openApp) ?: actions.openLauncher() }.padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    MiniArt(np, palette, 68.dp)
+                    MiniArt(np, palette, 46.dp)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(np?.title ?: media?.label ?: stringResource(R.string.media_nothing_playing), style = MaterialTheme.typography.labelLarge, color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -461,11 +461,11 @@ private fun HybridBottomBar(state: CarUiState, actions: CarActions, palette: Hyb
                 }
                 Spacer(Modifier.width(14.dp))
                 Box(
-                    Modifier.size(68.dp).clip(CircleShape).background(palette.card2).border(1.dp, palette.line, CircleShape)
+                    Modifier.size(48.dp).clip(CircleShape).background(palette.card2).border(1.dp, palette.line, CircleShape)
                         .clickable(onClickLabel = stringResource(R.string.dash_messages)) { notif?.let(actions::openApp) ?: actions.openLauncher() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    HybridIcon("bell", if (state.unseen > 0) palette.warn else palette.text, 28.dp)
+                    HybridIcon("bell", if (state.unseen > 0) palette.warn else palette.text, 22.dp)
                     if (state.unseen > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 14.dp).size(13.dp).clip(CircleShape).background(palette.warn).border(2.dp, palette.card2, CircleShape))
                 }
                 Spacer(Modifier.width(12.dp))
