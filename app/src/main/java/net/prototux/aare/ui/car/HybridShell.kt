@@ -263,19 +263,18 @@ internal fun HybridShell(
     modifier: Modifier = Modifier,
 ) {
     val palette = remember(state.shellStyle, state.night) { paletteFor(state.shellStyle, state.night).forClassic() }
-    // "Dark bar": the rail and the bottom bar keep the dark theme while the page has day colors.
     val darkBars = remember(state.shellStyle) { barPaletteFor(state.shellStyle).forClassic() }
     val barPalette = if (state.darkBar) darkBars else palette
     val bars: @Composable (@Composable () -> Unit) -> Unit = { content ->
         if (barPalette === palette) content() else MaterialTheme(colorScheme = colorSchemeFor(barPalette), content = content)
     }
     MaterialTheme(colorScheme = colorSchemeFor(palette)) {
-    val isNavAppOpen = state.screen is CarScreen.App
-     CompositionLocalProvider(LocalCarDimens provides LocalCarDimens.current.copy(cardRadius = 26.dp, gutter = 14.dp)) {
-         Box(Modifier.fillMaxSize().background(palette.bg)) {
-             Row(Modifier.fillMaxSize().then(modifier)) {
-                 // Masque le bandeau gauche quand une application de navigation (HERE WeGo) est ouverte
-                 if (!isNavAppOpen && !state.railOnRight) bars { HybridRail(state, actions, barPalette, edgeAtEnd = true) }
+        val isNavAppOpen = state.screen is CarScreen.App
+        val notif = state.apps.firstOrNull { it.kind == CarAppKind.NOTIFICATIONS }
+        CompositionLocalProvider(LocalCarDimens provides LocalCarDimens.current.copy(cardRadius = 26.dp, gutter = 14.dp)) {
+            Box(Modifier.fillMaxSize().background(palette.bg)) {
+                Row(Modifier.fillMaxSize().then(modifier)) {
+                    if (!isNavAppOpen && !state.railOnRight) bars { HybridRail(state, actions, barPalette, edgeAtEnd = true) }
                     Column(Modifier.weight(1f).fillMaxHeight()) {
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                             when (val screen = state.screen) {
@@ -290,15 +289,57 @@ internal fun HybridShell(
                             overlay(Modifier.align(Alignment.BottomCenter))
                             NoticeOverlay(state, actions, Modifier.align(Alignment.TopCenter))
                             CallOverlay(state, actions, Modifier.align(Alignment.TopCenter))
+
+                            // Boutons flottants en bas quand une application est ouverte
+                            if (isNavAppOpen) {
+                                bars {
+                                    // Bouton Home flottant en bas à gauche
+                                    Box(
+                                        Modifier.align(Alignment.BottomStart).padding(12.dp)
+                                            .size(48.dp).clip(CircleShape)
+                                            .background(barPalette.card.copy(alpha = 0.85f))
+                                            .border(1.dp, barPalette.line, CircleShape)
+                                            .clickable { actions.goHome() },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        HybridIcon("home", barPalette.accent, 22.dp)
+                                    }
+
+                                    // Cloche et icônes téléphone flottants en bas à droite
+                                    Row(
+                                        Modifier.align(Alignment.BottomEnd).padding(12.dp)
+                                            .clip(RoundedCornerShape(24.dp))
+                                            .background(barPalette.card.copy(alpha = 0.85f))
+                                            .border(1.dp, barPalette.line, RoundedCornerShape(24.dp))
+                                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Box(
+                                            Modifier.size(40.dp).clip(CircleShape)
+                                                .clickable(onClickLabel = stringResource(R.string.dash_messages)) { notif?.let(actions::openApp) ?: actions.openLauncher() },
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            HybridIcon("bell", if (state.unseen > 0) barPalette.warn else barPalette.text, 20.dp)
+                                            if (state.unseen > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 10.dp).size(11.dp).clip(CircleShape).background(barPalette.warn).border(2.dp, barPalette.card2, CircleShape))
+                                        }
+                                        Spacer(Modifier.width(8.dp))
+                                        PhoneStatusIcons()
+                                    }
+                                }
+                            }
                         }
-                        bars { HybridBottomBar(state, actions, barPalette) }
+                        // Masque la barre inférieure quand une application est ouverte
+                        if (!isNavAppOpen) {
+                            bars { HybridBottomBar(state, actions, barPalette) }
+                        }
                     }
-                 if (!isNavAppOpen && state.railOnRight) bars { HybridRail(state, actions, barPalette, edgeAtEnd = false) }
+                    if (!isNavAppOpen && state.railOnRight) bars { HybridRail(state, actions, barPalette, edgeAtEnd = false) }
                 }
             }
         }
     }
 }
+
 
 // ---------------------------------------------------------------- rail
 
@@ -397,50 +438,16 @@ private fun HybridMic(listening: Boolean, palette: HybridPalette, onClick: () ->
  */
 @Composable
 private fun HybridBottomBar(state: CarUiState, actions: CarActions, palette: HybridPalette) {
-    val np = state.nowPlaying
-    val media = state.app(np?.appId ?: state.activeMediaAppId)
     val guidance = state.phoneGuidance
     val notif = state.apps.firstOrNull { it.kind == CarAppKind.NOTIFICATIONS }
     val navApp = state.navApp()
     Column(Modifier.fillMaxWidth().background(palette.card)) {
-        Box(Modifier.fillMaxWidth().height(3.dp).background(palette.line)) {
-            if (np != null && np.durationMs > 0) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth((np.positionMs.toFloat() / np.durationMs).coerceIn(0f, 1f))
-                    .background(Brush.horizontalGradient(listOf(palette.accent, palette.accent2))))
-            }
-        }
+        Box(Modifier.fillMaxWidth().height(3.dp).background(palette.line))
         BoxWithConstraints(Modifier.fillMaxWidth().height(64.dp)) {
-            // The route pill is the one thing a narrow head unit can do without: the rail's Maps tab is right there.
             val roomy = maxWidth >= 900.dp
             Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (state.screen is CarScreen.App) {
-                    Box(
-                        Modifier.size(48.dp).clip(CircleShape).background(palette.card2).border(1.dp, palette.line, CircleShape)
-                            .clickable { actions.goHome() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    HybridIcon("home", palette.accent, 22.dp)
-                }
-                Spacer(Modifier.width(12.dp))
-            }
-                Row(
-                    Modifier.weight(1.2f).clip(RoundedCornerShape(20.dp)).clickable { media?.let(actions::openApp) ?: actions.openLauncher() }.padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    MiniArt(np, palette, 46.dp)
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(np?.title ?: media?.label ?: stringResource(R.string.media_nothing_playing), style = MaterialTheme.typography.labelLarge, color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        val subtitle = np?.subtitle ?: if (media != null) stringResource(R.string.media_nothing_playing) else ""
-                        if (subtitle.isNotEmpty()) Text(subtitle, style = MaterialTheme.typography.labelMedium, color = palette.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                Spacer(Modifier.width(8.dp))
-                RoundIcon(Icons.Rounded.SkipPrevious, stringResource(R.string.media_action_previous), filled = false) { actions.mediaPrevious() }
-                RoundIcon(if (np?.playing == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(R.string.media_action_play_pause), filled = true) { actions.mediaPlayPause() }
-                RoundIcon(Icons.Rounded.SkipNext, stringResource(R.string.media_action_next), filled = false) { actions.mediaNext() }
+                Spacer(Modifier.weight(1f))
                 if (roomy) {
-                    Spacer(Modifier.width(14.dp))
                     val pill = RoundedCornerShape(22.dp)
                     Row(
                         Modifier.weight(1f).height(68.dp).clip(pill).background(palette.card2).border(1.dp, palette.line, pill)
@@ -458,8 +465,8 @@ private fun HybridBottomBar(state: CarUiState, actions: CarActions, palette: Hyb
                             }
                         }
                     }
+                    Spacer(Modifier.width(14.dp))
                 }
-                Spacer(Modifier.width(14.dp))
                 Box(
                     Modifier.size(48.dp).clip(CircleShape).background(palette.card2).border(1.dp, palette.line, CircleShape)
                         .clickable(onClickLabel = stringResource(R.string.dash_messages)) { notif?.let(actions::openApp) ?: actions.openLauncher() },
@@ -474,6 +481,7 @@ private fun HybridBottomBar(state: CarUiState, actions: CarActions, palette: Hyb
         }
     }
 }
+
 
 @Composable
 internal fun MiniArt(np: NowPlaying?, palette: HybridPalette, size: Dp = 56.dp) {
