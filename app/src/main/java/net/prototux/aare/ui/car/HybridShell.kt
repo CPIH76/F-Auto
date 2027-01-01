@@ -304,10 +304,9 @@ internal fun HybridShell(
                                     ) {
                                         HybridIcon("home", barPalette.accent, 22.dp)
                                     }
-
-                                    // Cloche et icônes téléphone flottants en bas à droite
+                                    // Cloche et icônes téléphone flottants tout en haut à droite
                                     Row(
-                                        Modifier.align(Alignment.BottomEnd).padding(12.dp)
+                                        Modifier.align(Alignment.TopEnd).padding(12.dp)
                                             .clip(RoundedCornerShape(24.dp))
                                             .background(barPalette.card.copy(alpha = 0.85f))
                                             .border(1.dp, barPalette.line, RoundedCornerShape(24.dp))
